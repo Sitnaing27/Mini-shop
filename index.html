@@ -9,7 +9,7 @@
 :root{--bg:#f6f7f9;--card:#fff;--text:#1d2330;--mute:#6b7385;--line:#e4e7ee;--brand:#e8590c;--ok:#1a8f4a;--no:#c92a2a}
 @media(prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1e222b;--text:#eef0f4;--mute:#9aa2b3;--line:#2e3340;--brand:#ff8a4c;--ok:#4cc77d;--no:#ff7676}}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans Myanmar","Padauk","Myanmar Text",system-ui,sans-serif;line-height:1.6;padding-bottom:84px}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans Myanmar","Padauk","Myanmar Text",system-ui,sans-serif;line-height:1.6;padding-bottom:150px}
 header{background:var(--brand);color:#fff;padding:18px 16px 14px}
 header h1{margin:0;font-size:1.3rem}
 header p{margin:2px 0 0;font-size:.85rem;opacity:.92}
@@ -39,6 +39,22 @@ h2{font-size:1.05rem;margin:18px 0 8px}
 .contact{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));z-index:9}
 .contact a{flex:1;text-align:center;text-decoration:none;font-weight:600;padding:11px 6px;border-radius:12px;color:#fff;background:var(--brand)}
 .contact a.v{background:#7360f2}
+.add,.qc button{border:0;background:var(--brand);color:#fff;font:inherit;font-weight:600;border-radius:10px;cursor:pointer}
+.add{width:100%;padding:7px;margin-top:7px;font-size:.9rem}
+.qc{display:flex;align-items:center;justify-content:space-between;margin-top:7px}
+.qc button{width:36px;height:34px;font-size:1.2rem}
+.qc b{font-size:1.05rem}
+#cartBar{position:fixed;left:12px;right:12px;bottom:76px;background:var(--text);color:var(--bg);border-radius:14px;padding:12px 14px;display:flex;justify-content:space-between;align-items:center;font-weight:600;z-index:8;cursor:pointer}
+#cartBar[hidden],#ov[hidden]{display:none}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.5);z-index:20;display:flex;align-items:flex-end}
+#panel{background:var(--bg);width:100%;max-height:92vh;overflow:auto;border-radius:18px 18px 0 0;padding:16px 14px calc(18px + env(safe-area-inset-bottom,0px))}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line)}
+.row .qc{margin:0;gap:10px}
+#panel input,#panel textarea{width:100%;margin-top:8px;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:1rem}
+.big{width:100%;margin-top:12px;padding:13px;border:0;border-radius:12px;background:var(--ok);color:#fff;font:inherit;font-weight:700;font-size:1rem;cursor:pointer}
+.x{float:right;border:0;background:none;color:var(--text);font-size:1.4rem;cursor:pointer}
+.svc{display:flex;justify-content:space-between;padding:8px 0;border-bottom:1px solid var(--line)}
+.svc:nth-last-child(2){border:0}
 </style>
 </head>
 <body>
@@ -50,6 +66,9 @@ h2{font-size:1.05rem;margin:18px 0 8px}
   </div>
   <div id="list" class="msg">ဖတ်နေပါသည်...</div>
 
+  <h2>🛠 အခြားဝန်ဆောင်မှုများ</h2>
+  <div class="box" id="svc"></div>
+
   <h2>🛵 Delivery အခမဲ့ ရမလား စစ်ကြည့်ပါ</h2>
   <div class="box">
     <input id="areaIn" placeholder="သင့်ရပ်ကွက်/လမ်းနာမည် ရိုက်ပါ">
@@ -57,6 +76,8 @@ h2{font-size:1.05rem;margin:18px 0 8px}
     <div class="tags" id="areaTags"></div>
   </div>
 </div>
+<div id="cartBar" hidden></div>
+<div id="ov" hidden><div id="panel"></div></div>
 <div class="contact" id="contact"></div>
 
 <script>
@@ -64,14 +85,19 @@ h2{font-size:1.05rem;margin:18px 0 8px}
 const CONFIG = {
   shopName: "ကျွန်ုပ်တို့ဆိုင်",          // ဆိုင်နာမည်
   shopSub: "ရပ်ကွက်တွင်း ပစ္စည်းစုံ · Delivery ရှိသည်",
-  phone: "09000000000",                  // ဖုန်းနံပါတ်
-  viber: "959000000000",                 // Viber (နိုင်ငံကုဒ်နဲ့၊ + မပါ)
+  phone: "09448005391",                  // ဖုန်းနံပါတ်
+  viber: "959448005391",                 // Viber (နိုင်ငံကုဒ်နဲ့၊ + မပါ)
   sheetId: "1OdL5EPjOCg8paPbCIo0gi2De5omoV61lp9OQo4eYfVg",
   productTab: "Sheet1",                  // ပစ္စည်း tab နာမည်
   deliveryTab: "Sheet2",                 // delivery ရပ်ကွက် tab နာမည် (A ကော်လံ)
   freeAreas: [],                         // Sheet မှာ မရှိရင် ဒီမှာ ထည့်နိုင်သည်
   categoryNames: {DRINK:"အအေး", Noddle:"ခေါက်ဆွဲ"}, // Sheet ထဲက စာလုံး → ပြမယ့်နာမည်
-  currency: "ကျပ်"
+  currency: "ကျပ်",
+  orderUrl: "https://script.google.com/macros/s/AKfycbz8QA_eoSnxuhdZHSUPtCJTya2CzZYqQh660qkmCvxa2XS-R4HkSpPRzm16QF0BR_T4/exec",                          // Apps Script Web app URL (အော်ဒါလက်ခံမယ့် link)
+  services: [                            // [နာမည်, ဈေး/မှတ်ချက်]
+    ["မိတ္တူကူးခြင်း","ဈေးမေးကြည့်ပါ"],
+    ["အင်္ကျီတံဆိပ်ရိုက်ခြင်း","ဈေးမေးကြည့်ပါ"]
+  ]
 };
 /* ============================= */
 
@@ -126,7 +152,7 @@ function render(){
   $("list").innerHTML=list.map(p=>{
     const price=p.price?`${p.price.toLocaleString()} ${CONFIG.currency}`:"ဈေးမေးကြည့်ပါ";
     const pic=p.image?`<img loading="lazy" src="images/${encodeURI(p.image)}" alt="" onerror="this.replaceWith(document.createTextNode('${emoji(p.category)}'))">`:emoji(p.category);
-    return `<div class="card ${p.stock?"":"out"}"><div class="pic">${pic}</div><div class="info"><div class="nm">${esc(p.name)}</div><div class="pr">${price}</div><div class="st ${p.stock?"y":"n"}">${p.stock?"● ရှိသည်":"● ကုန်နေသည်"}</div></div></div>`;
+    return `<div class="card ${p.stock?"":"out"}"><div class="pic">${pic}</div><div class="info"><div class="nm">${esc(p.name)}</div><div class="pr">${price}</div><div class="st ${p.stock?"y":"n"}">${p.stock?"● ရှိသည်":"● ကုန်နေသည်"}</div>${p.stock?ctl(items.indexOf(p)):""}</div></div>`;
   }).join("");
 }
 function chips(){
@@ -175,7 +201,67 @@ async function load(){
     if(fromSheet.length)areas=fromSheet;
   }catch(e){}
   areaTags();
+  svcs(CONFIG.services);
 }
+
+const cart={};let draft=null;
+const money=n=>n.toLocaleString()+" "+CONFIG.currency;
+function ctl(i){const n=cart[i]||0;
+  return n?`<div class="qc"><button data-a="m" data-i="${i}">−</button><b>${n}</b><button data-a="p" data-i="${i}">+</button></div>`
+          :`<button class="add" data-a="p" data-i="${i}">+ ထည့်မယ်</button>`}
+function change(a,i){cart[i]=Math.max(0,(cart[i]||0)+(a==="p"?1:-1));if(!cart[i])delete cart[i]}
+function totals(){let n=0,t=0;for(const i in cart){n+=cart[i];t+=cart[i]*items[i].price}return{n,t}}
+function bar(){const{n,t}=totals(),b=$("cartBar");b.hidden=!n;b.innerHTML=`<span>🛒 ${n} ခု · ${money(t)}</span><span>အော်ဒါစစ်မယ် ›</span>`}
+function svcs(list){$("svc").innerHTML=list.map(s=>`<div class="svc"><span>${esc(s[0])}</span><span style="color:var(--mute)">${esc(s[1]||"ဈေးမေးကြည့်ပါ")}</span></div>`).join("")+`<p style="margin:10px 0 0;font-size:.85rem;color:var(--mute)">မေးမြန်းလိုလျှင် အောက်က ဖုန်း/Viber ကို နှိပ်ပါ</p>`}
+const grab=()=>({n:$("cn").value,p:$("cp").value,a:$("ca").value,m:$("cm").value});
+
+function openCart(){
+  const {t}=totals();
+  let s=draft;
+  if(!s){try{s=JSON.parse(localStorage.getItem("cust")||"{}")}catch(e){s={}}}
+  s=s||{};
+  $("panel").innerHTML=`<button class="x" id="cx">✕</button><h2 style="margin-top:0">🛒 သင့်ခြင်းတောင်း</h2>`+
+    Object.keys(cart).map(i=>`<div class="row"><span>${esc(items[i].name)}<br><small>${items[i].price?money(items[i].price):"ဈေးမေးရန်"}</small></span><div class="qc"><button data-a="m" data-i="${i}">−</button><b>${cart[i]}</b><button data-a="p" data-i="${i}">+</button></div></div>`).join("")+
+    `<p style="font-weight:700;font-size:1.1rem">စုစုပေါင်း: ${money(t)}</p>
+    <input id="cn" placeholder="နာမည်" value="${esc(s.n||"")}">
+    <input id="cp" type="tel" placeholder="ဖုန်းနံပါတ်" value="${esc(s.p||"")}">
+    <input id="ca" placeholder="လိပ်စာ/ရပ်ကွက်" value="${esc(s.a||"")}">
+    <textarea id="cm" rows="2" placeholder="မှတ်ချက် (မလိုရင် ချန်ထားပါ)">${esc(s.m||"")}</textarea>
+    <button class="big" id="go">✅ အော်ဒါတင်မယ်</button><div id="cr"></div>`;
+  $("ov").hidden=false;
+}
+async function send(){
+  const d=grab(),r=$("cr");
+  if(!d.n.trim()||!d.p.trim()||!d.a.trim()){r.innerHTML='<p style="color:var(--no)">နာမည်၊ ဖုန်း၊ လိပ်စာ ဖြည့်ပေးပါ</p>';return}
+  const o={name:d.n.trim(),phone:d.p.trim(),address:d.a.trim(),note:d.m.trim(),total:totals().t,
+    items:Object.keys(cart).map(i=>({name:items[i].name,qty:cart[i],price:items[i].price}))};
+  try{localStorage.setItem("cust",JSON.stringify({n:d.n,p:d.p,a:d.a}))}catch(e){}
+  if(CONFIG.orderUrl){
+    $("go").disabled=true;
+    try{await fetch(CONFIG.orderUrl,{method:"POST",mode:"no-cors",headers:{"Content-Type":"text/plain"},body:JSON.stringify(o)})}
+    catch(err){$("go").disabled=false;r.innerHTML='<p style="color:var(--no)">မပို့နိုင်ပါ။ ဖုန်းဆက်မှာပေးပါ။</p>';return}
+  }else{
+    const txt="အော်ဒါ\n"+o.items.map(i=>i.name+" x"+i.qty).join("\n")+"\nစုစုပေါင်း "+money(o.total)+"\n"+o.name+" "+o.phone+"\n"+o.address;
+    location.href=`sms:${CONFIG.phone}?&body=${encodeURIComponent(txt)}`;
+  }
+  for(const i in cart)delete cart[i];
+  draft=null;render();bar();
+  $("panel").innerHTML=`<div style="text-align:center;padding:30px 0"><div style="font-size:3rem">✅</div><h2>အော်ဒါ တင်ပြီးပါပြီ</h2><p>ဆိုင်က ဖုန်းဆက်အတည်ပြုပါမယ်။ ကျေးဇူးတင်ပါတယ်။</p><button class="big" onclick="$('ov').hidden=true">ပိတ်မယ်</button></div>`;
+}
+$("list").addEventListener("click",e=>{
+  const b=e.target.closest("[data-a]");if(!b)return;
+  change(b.dataset.a,b.dataset.i);render();bar();
+});
+$("cartBar").onclick=openCart;
+$("ov").addEventListener("click",e=>{if(e.target.id==="ov")$("ov").hidden=true});
+$("panel").addEventListener("click",e=>{
+  if(e.target.id==="cx"){$("ov").hidden=true;return}
+  if(e.target.id==="go"){send();return}
+  const b=e.target.closest("[data-a]");if(!b)return;
+  draft=grab();change(b.dataset.a,b.dataset.i);render();bar();
+  Object.keys(cart).length?openCart():$("ov").hidden=true;
+});
+svcs(CONFIG.services);
 load();
 </script>
 </body>
