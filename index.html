@@ -1,0 +1,182 @@
+<!DOCTYPE html>
+<html lang="my">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ကျွန်ုပ်တို့ဆိုင်</title>
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Myanmar:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--text:#1d2330;--mute:#6b7385;--line:#e4e7ee;--brand:#e8590c;--ok:#1a8f4a;--no:#c92a2a}
+@media(prefers-color-scheme:dark){:root{--bg:#14171d;--card:#1e222b;--text:#eef0f4;--mute:#9aa2b3;--line:#2e3340;--brand:#ff8a4c;--ok:#4cc77d;--no:#ff7676}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font-family:"Noto Sans Myanmar","Padauk","Myanmar Text",system-ui,sans-serif;line-height:1.6;padding-bottom:84px}
+header{background:var(--brand);color:#fff;padding:18px 16px 14px}
+header h1{margin:0;font-size:1.3rem}
+header p{margin:2px 0 0;font-size:.85rem;opacity:.92}
+.wrap{max-width:720px;margin:0 auto;padding:0 12px}
+.bar{position:sticky;top:0;background:var(--bg);padding:10px 0 6px;z-index:5}
+input[type=search],#areaIn{width:100%;padding:11px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card);color:var(--text);font:inherit;font-size:1rem}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:10px 0 4px}
+.chip{flex:none;border:1px solid var(--line);background:var(--card);color:var(--text);padding:6px 14px;border-radius:99px;font:inherit;font-size:.9rem;cursor:pointer}
+.chip.on{background:var(--brand);border-color:var(--brand);color:#fff}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px;margin:8px 0 16px}
+@media(min-width:560px){.grid{grid-template-columns:repeat(3,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card.out{opacity:.6}
+.pic{aspect-ratio:1/1;background:var(--line);display:flex;align-items:center;justify-content:center;font-size:2.6rem}
+.pic img{width:100%;height:100%;object-fit:cover}
+.info{padding:9px 11px 11px}
+.nm{font-weight:600;font-size:.95rem;word-break:break-word}
+.pr{color:var(--brand);font-weight:700;margin-top:2px}
+.st{font-size:.8rem;margin-top:3px;font-weight:600}
+.st.y{color:var(--ok)}.st.n{color:var(--no)}
+h2{font-size:1.05rem;margin:18px 0 8px}
+.box{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px}
+#areaRes{margin-top:10px;font-weight:600}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tag{font-size:.8rem;background:var(--bg);border:1px solid var(--line);padding:2px 10px;border-radius:99px;color:var(--mute)}
+.msg{text-align:center;color:var(--mute);padding:28px 0}
+.contact{position:fixed;left:0;right:0;bottom:0;background:var(--card);border-top:1px solid var(--line);display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom,0px));z-index:9}
+.contact a{flex:1;text-align:center;text-decoration:none;font-weight:600;padding:11px 6px;border-radius:12px;color:#fff;background:var(--brand)}
+.contact a.v{background:#7360f2}
+</style>
+</head>
+<body>
+<header><div class="wrap"><h1 id="shopName"></h1><p id="shopSub"></p></div></header>
+<div class="wrap">
+  <div class="bar">
+    <input type="search" id="q" placeholder="ပစ္စည်းရှာရန်...">
+    <div class="chips" id="chips"></div>
+  </div>
+  <div id="list" class="msg">ဖတ်နေပါသည်...</div>
+
+  <h2>🛵 Delivery အခမဲ့ ရမလား စစ်ကြည့်ပါ</h2>
+  <div class="box">
+    <input id="areaIn" placeholder="သင့်ရပ်ကွက်/လမ်းနာမည် ရိုက်ပါ">
+    <div id="areaRes"></div>
+    <div class="tags" id="areaTags"></div>
+  </div>
+</div>
+<div class="contact" id="contact"></div>
+
+<script>
+/* ===== ဒီနေရာကိုပဲ ပြင်ပါ ===== */
+const CONFIG = {
+  shopName: "ကျွန်ုပ်တို့ဆိုင်",          // ဆိုင်နာမည်
+  shopSub: "ရပ်ကွက်တွင်း ပစ္စည်းစုံ · Delivery ရှိသည်",
+  phone: "09000000000",                  // ဖုန်းနံပါတ်
+  viber: "959000000000",                 // Viber (နိုင်ငံကုဒ်နဲ့၊ + မပါ)
+  sheetId: "1OdL5EPjOCg8paPbCIo0gi2De5omoV61lp9OQo4eYfVg",
+  productTab: "Sheet1",                  // ပစ္စည်း tab နာမည်
+  deliveryTab: "Sheet2",                 // delivery ရပ်ကွက် tab နာမည် (A ကော်လံ)
+  freeAreas: [],                         // Sheet မှာ မရှိရင် ဒီမှာ ထည့်နိုင်သည်
+  categoryNames: {DRINK:"အအေး", Noddle:"ခေါက်ဆွဲ"}, // Sheet ထဲက စာလုံး → ပြမယ့်နာမည်
+  currency: "ကျပ်"
+};
+/* ============================= */
+
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let items = [], cat = "all", areas = [...CONFIG.freeAreas];
+
+$("shopName").textContent = CONFIG.shopName;
+$("shopSub").textContent = CONFIG.shopSub;
+document.title = CONFIG.shopName;
+$("contact").innerHTML =
+  `<a href="tel:${esc(CONFIG.phone)}">📞 ဖုန်းဆက်</a><a class="v" href="viber://chat?number=%2B${esc(CONFIG.viber)}">💬 Viber</a>`;
+
+function parseCSV(t){
+  const rows=[];let r=[],c='',q=false;
+  for(let i=0;i<t.length;i++){const ch=t[i];
+    if(q){if(ch=='"'){if(t[i+1]=='"'){c+='"';i++}else q=false}else c+=ch}
+    else if(ch=='"')q=true;
+    else if(ch==','){r.push(c);c=''}
+    else if(ch=='\n'){r.push(c);rows.push(r);r=[];c=''}
+    else if(ch!='\r')c+=ch}
+  if(c||r.length){r.push(c);rows.push(r)}
+  return rows;
+}
+async function tab(name){
+  const u=`https://docs.google.com/spreadsheets/d/${CONFIG.sheetId}/gviz/tq?tqx=out:csv&headers=1&sheet=${encodeURIComponent(name)}&_=${Date.now()}`;
+  const res=await fetch(u);
+  if(!res.ok) throw new Error(res.status);
+  const t=await res.text();
+  if(/^\s*</.test(t)) throw new Error("not csv");
+  return parseCSV(t);
+}
+const isYes = v => /^(yes|y|true|1|ရှိ|ရ)$/i.test(String(v).trim());
+const catLabel = c => CONFIG.categoryNames[c] || c;
+function emoji(c){
+  const s=c.toLowerCase();
+  if(/drink|အအေး/.test(s))return"🥤";
+  if(/noodle|noddle|ခေါက်ဆွဲ/.test(s))return"🍜";
+  if(/snack|မုန့်/.test(s))return"🍪";
+  if(/beauty|အလှ/.test(s))return"💄";
+  if(/cable|charg|အားသွင်း/.test(s))return"🔌";
+  if(/pot|အိုး/.test(s))return"🍲";
+  if(/fan|ပန်ကာ/.test(s))return"🌀";
+  return"📦";
+}
+
+function render(){
+  const q=$("q").value.trim().toLowerCase();
+  const list=items.filter(p=>(cat==="all"||p.category===cat)&&(!q||(p.name+" "+catLabel(p.category)).toLowerCase().includes(q)));
+  if(!list.length){$("list").className="msg";$("list").textContent=items.length?"ရှာမတွေ့ပါ":"Sheet ထဲမှာ ပစ္စည်း မဖတ်မိပါ";return}
+  $("list").className="grid";
+  $("list").innerHTML=list.map(p=>{
+    const price=p.price?`${p.price.toLocaleString()} ${CONFIG.currency}`:"ဈေးမေးကြည့်ပါ";
+    const pic=p.image?`<img loading="lazy" src="images/${encodeURI(p.image)}" alt="" onerror="this.replaceWith(document.createTextNode('${emoji(p.category)}'))">`:emoji(p.category);
+    return `<div class="card ${p.stock?"":"out"}"><div class="pic">${pic}</div><div class="info"><div class="nm">${esc(p.name)}</div><div class="pr">${price}</div><div class="st ${p.stock?"y":"n"}">${p.stock?"● ရှိသည်":"● ကုန်နေသည်"}</div></div></div>`;
+  }).join("");
+}
+function chips(){
+  const cats=[...new Set(items.map(p=>p.category))];
+  $("chips").innerHTML=[["all","အားလုံး"],...cats.map(c=>[c,catLabel(c)])]
+    .map(([v,l])=>`<button class="chip ${v===cat?"on":""}" data-c="${esc(v)}">${esc(l)}</button>`).join("");
+}
+$("chips").addEventListener("click",e=>{
+  const b=e.target.closest(".chip");if(!b)return;
+  cat=b.dataset.c;chips();render();
+});
+$("q").addEventListener("input",render);
+
+function areaCheck(){
+  const v=$("areaIn").value.trim().toLowerCase();
+  const out=$("areaRes");
+  if(!v){out.textContent="";return}
+  const hit=areas.find(a=>a.toLowerCase().includes(v)||v.includes(a.toLowerCase()));
+  out.innerHTML=hit?`<span style="color:var(--ok)">✅ ${esc(hit)} — Delivery အခမဲ့ ရပါသည်</span>`
+                    :`<span style="color:var(--no)">ဒီနေရာအတွက် Delivery အခမဲ့ မရှိပါ။ ဆိုင်ကို ဆက်သွယ်မေးကြည့်ပါ။</span>`;
+}
+$("areaIn").addEventListener("input",areaCheck);
+function areaTags(){$("areaTags").innerHTML=areas.map(a=>`<span class="tag">${esc(a)}</span>`).join("")}
+
+async function load(){
+  try{
+    const rows=await tab(CONFIG.productTab);
+    const hi=rows.findIndex(r=>r.some(x=>x.trim().toLowerCase()==="name"));
+    const h=hi>=0?rows[hi].map(x=>x.trim().toLowerCase()):["category","name","price","stock","image"];
+    const ix=k=>h.indexOf(k);
+    items=rows.slice(hi>=0?hi+1:0).map(r=>({
+      category:(r[ix("category")]||"").trim(),
+      name:(r[ix("name")]||"").trim(),
+      price:parseFloat(String(r[ix("price")]||"").replace(/,/g,""))||0,
+      stock:isYes(r[ix("stock")]||""),
+      image:(r[ix("image")]||"").trim()
+    })).filter(p=>p.name);
+    chips();render();
+  }catch(e){
+    $("list").className="msg";
+    $("list").textContent="ပစ္စည်းစာရင်း မဖတ်နိုင်ပါ။ နောက်မှ ပြန်ကြိုးစားပါ။";
+  }
+  try{
+    const rows=await tab(CONFIG.deliveryTab);
+    const fromSheet=rows.map(r=>(r[0]||"").trim()).filter(a=>a&&!/^area$/i.test(a));
+    if(fromSheet.length)areas=fromSheet;
+  }catch(e){}
+  areaTags();
+}
+load();
+</script>
+</body>
+</html>
